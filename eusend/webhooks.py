@@ -32,8 +32,10 @@ class Webhooks:
     @classmethod
     def create(cls, params: "Webhooks.CreateParams") -> "Webhooks.CreateResponse":
         """Create a webhook. Events are ``email.sent``, ``email.delivered``,
-        ``email.bounced``, ``email.complained``, ``email.opened``, ``email.clicked``,
-        ``email.failed``, ``email.suppressed`` and ``email.received``; pass
+        ``email.delivery_delayed``, ``email.bounced``, ``email.complained``,
+        ``email.opened``, ``email.clicked``, ``email.failed``, ``email.suppressed``,
+        ``email.received``, ``contact.unsubscribed`` and
+        ``account.reputation_changed``; pass
         ``{"events": ["*"]}`` to subscribe
         to every event. Store the returned ``secret`` securely; ``get_secret`` reads it again."""
         return Request[Webhooks.CreateResponse](

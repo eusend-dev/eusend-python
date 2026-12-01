@@ -378,8 +378,9 @@ eusend.Webhooks.rotate_secret(hook["id"])  # new secret, effective immediately
 eusend.Webhooks.remove(hook["id"])
 ```
 
-Events: `email.sent` `email.delivered` `email.bounced` `email.complained`
-`email.opened` `email.clicked` `email.failed` `email.suppressed` `email.received`. The endpoint must be a public `http(s)` URL
+Events: `email.sent` `email.delivered` `email.delivery_delayed` `email.bounced` `email.complained`
+`email.opened` `email.clicked` `email.failed` `email.suppressed` `email.received`
+`contact.unsubscribed` `account.reputation_changed`. The endpoint must be a public `http(s)` URL
 returning `2xx` directly (redirects count as failures).
 
 ### Verifying signatures
