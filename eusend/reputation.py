@@ -39,7 +39,8 @@ class Reputation:
         #: "warning": high raw bounce rate, not yet past the line on the evidence.
         #: "limited": the daily ceiling is halved. "paused": sending is suspended.
         state: Literal["healthy", "warning", "limited", "paused"]
-        #: False until at least 100 recipients have a delivery result.
+        #: False until there is something to judge: a delivery result in the last
+        #: 7 days, or 100 recipients over 30 days.
         measured: bool
         bounce: "Reputation.Bounce"
         complaint: "Reputation.Complaint"
