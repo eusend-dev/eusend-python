@@ -1,2 +1,2 @@
 def get_version() -> str:
-    return "0.19.4"
+    return "0.19.5"
