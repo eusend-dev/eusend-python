@@ -22,6 +22,11 @@ from typing import Optional
 # Module-level configuration, read at request time.
 api_key: Optional[str] = os.environ.get("EUSEND_API_KEY")
 api_url: str = os.environ.get("EUSEND_API_URL", "https://api.eusend.dev")
+# How many times a failed request is retried (0 turns retries off). A RATE_LIMITED 429 is
+# always retried, after the Retry-After the API sends. A network failure or a 5xx is retried
+# only when repeating the request cannot do anything twice: a GET, or a request carrying an
+# Idempotency-Key. Emails.send and Batch.send add a key when you pass none.
+max_retries: int = 2
 
 from eusend.version import get_version  # noqa: E402
 
@@ -57,6 +62,7 @@ __version__ = get_version()
 __all__ = [
     "api_key",
     "api_url",
+    "max_retries",
     "Emails",
     "Batch",
     "Domains",

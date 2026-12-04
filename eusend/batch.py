@@ -4,7 +4,7 @@ from eusend._compat import NotRequired, TypedDict
 
 from eusend._util import prepare_email_payload
 from eusend.emails import Emails
-from eusend.request import Request
+from eusend.request import Request, with_generated_idempotency_key
 
 
 class Batch:
@@ -29,7 +29,8 @@ class Batch:
 
         Pass ``options={"idempotency_key": ...}`` to make the batch safe to retry. The
         key is applied per item by position, so a retry must keep the items in the same
-        order.
+        order. The SDK generates a key per call when you pass none, which covers its own
+        retries.
         """
         payload = [
             prepare_email_payload(cast(Dict[str, Any], p), allow_scheduling=False) for p in params
@@ -38,5 +39,5 @@ class Batch:
             path="/emails/batch",
             params=cast(List[Any], payload),
             verb="post",
-            options=cast(Optional[Dict[str, Any]], options),
+            options=with_generated_idempotency_key(cast(Optional[Dict[str, Any]], options)),
         ).perform_with_content()

@@ -83,7 +83,9 @@ with open("invoice.pdf", "rb") as f:
 
 ### Idempotent sends
 
-Pass an `options` dict with an `idempotency_key` to safely retry without duplicating:
+Pass an `options` dict with an `idempotency_key` to safely retry without duplicating.
+Without one, the SDK generates a key per call, which keeps its own automatic retries safe;
+pass yours when your code may retry too:
 
 ```python
 eusend.Emails.send(
@@ -430,6 +432,17 @@ eusend.Broadcasts.remove(bc["id"])
 Calling `send` on a paused broadcast resumes it from where it stopped.
 
 ---
+
+## Retries
+
+Failed requests are retried up to twice by default. A `429 RATE_LIMITED` is retried after
+the `Retry-After` the API sends; a network failure or `5xx` is retried with backoff on reads
+and on sends (which carry an idempotency key). Other writes, `DAILY_LIMIT_EXCEEDED`,
+`MONTHLY_LIMIT_EXCEEDED`, and a `Retry-After` over 60 seconds come straight back to you.
+
+```python
+eusend.max_retries = 5  # 0 turns retries off
+```
 
 ## Error handling
 

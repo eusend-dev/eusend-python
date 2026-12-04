@@ -4,7 +4,7 @@ from eusend._compat import NotRequired, TypedDict
 
 from eusend._util import build_query, prepare_email_payload
 from eusend.models import Email, EmailListItem
-from eusend.request import Request
+from eusend.request import Request, with_generated_idempotency_key
 
 # `from` is a reserved keyword, declared via functional TypedDict syntax.
 _SendParamsFrom = TypedDict("_SendParamsFrom", {"from": str})
@@ -89,13 +89,15 @@ class Emails:
     @classmethod
     def send(cls, params: "Emails.SendParams", options: Optional["Emails.SendOptions"] = None) -> "Emails.SendResponse":
         """Send a single email. Pass ``options={"idempotency_key": ...}`` to make
-        the send safe to retry without duplicating."""
+        the send safe to retry without duplicating. When you pass none (and
+        ``eusend.max_retries`` is above 0) the SDK generates one per call, which covers
+        its own retries; pass your own, such as an order id, to also cover yours."""
         payload = prepare_email_payload(cast(Dict[str, Any], params))
         return Request[Emails.SendResponse](
             path="/emails",
             params=payload,
             verb="post",
-            options=cast(Optional[Dict[str, Any]], options),
+            options=with_generated_idempotency_key(cast(Optional[Dict[str, Any]], options)),
         ).perform_with_content()
 
     @classmethod
