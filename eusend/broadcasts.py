@@ -95,7 +95,11 @@ class Broadcasts:
 
     @classmethod
     def get(cls, broadcast_id: str) -> Broadcast:
-        """Get a broadcast including delivery stats."""
+        """Get a broadcast including delivery stats.
+
+        ``stats`` is frozen at its final values once the broadcast's emails reach the plan's
+        log retention window.
+        """
         return Request[Broadcast](path=f"/broadcasts/{broadcast_id}", verb="get").perform_with_content()
 
     @classmethod
