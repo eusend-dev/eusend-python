@@ -11,7 +11,7 @@ class Suppressions:
 
     Hard bounces and spam complaints are added automatically; these methods cover the
     addresses you manage yourself. Suppression applies to live sending only — a
-    test-mode key can read the list but not modify it.
+    test-mode key can neither read nor modify the list.
     """
 
     class SuppressionEntry(TypedDict):
