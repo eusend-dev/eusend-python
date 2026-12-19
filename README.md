@@ -18,10 +18,14 @@ Requires Python 3.8+.
 
 ## Getting started
 
+Use a test key to simulate the examples with `example.com` recipients. For real
+delivery, use a live key, a verified sender and an inbox you control. Managing
+contacts and sending broadcasts require a full-access live key.
+
 ```python
 import eusend
 
-eusend.api_key = "eu_live_..."
+eusend.api_key = "eu_test_..."
 
 params: eusend.Emails.SendParams = {
     # `from` accepts a bare email or a display-name form: "Acme <you@yourdomain.com>"
@@ -83,9 +87,11 @@ with open("invoice.pdf", "rb") as f:
 
 ### Idempotent sends
 
-Pass an `options` dict with an `idempotency_key` to safely retry without duplicating.
-Without one, the SDK generates a key per call, which keeps its own automatic retries safe;
-pass yours when your code may retry too:
+Pass your own stable idempotency key when your code might repeat a send.
+When retries are enabled and no key is supplied, the SDK generates one per
+call for its automatic retries. The original ID is returned only while the
+[email record exists](https://eusend.dev/docs/reference/plans#retention).
+After cleanup the same key can send again.
 
 ```python
 eusend.Emails.send(
@@ -126,9 +132,10 @@ for item in res["data"]:
     print(item.get("id") or f"{item['code']}: {item['error']}")
 ```
 
-Pass `options={"idempotency_key": ...}` as the second argument to retry a batch
-safely. The key is applied per item by position, so a retry must send the items in
-the same order.
+Validation or quota checks can reject the entire batch. On success, inspect
+each item. Retry the full, unchanged array in the same order with the original
+key. Each item is keyed by position, so use a new key if submitting only
+confirmed failures. See [batch retries](https://eusend.dev/docs/emails/batch#idempotency).
 
 ```python
 eusend.Batch.send(emails, options={"idempotency_key": f"digest-{run_id}"})
@@ -261,7 +268,7 @@ eusend.Audiences.remove_contact(audience["id"], contact["id"])
 eusend.Audiences.list()
 eusend.Audiences.get(audience["id"])   # includes contact_count
 eusend.Audiences.update(audience["id"], {"name": "Product updates"})
-eusend.Audiences.remove(audience["id"])
+# After the broadcast examples, clean up with eusend.Audiences.remove(audience["id"])
 ```
 
 ### Contact properties
@@ -421,15 +428,25 @@ bc = eusend.Broadcasts.create({
     "html": "<p>Hi {{first_name}}, your monthly update is here...</p>",
 })
 
-eusend.Broadcasts.send(bc["id"])                                  # send now
-eusend.Broadcasts.send(bc["id"], {"scheduled_at": "2026-06-01T09:00:00Z"})  # or schedule
-eusend.Broadcasts.cancel(bc["id"])
-
 eusend.Broadcasts.list()
 eusend.Broadcasts.get(bc["id"])   # includes delivery stats
 eusend.Broadcasts.update(bc["id"], {"subject": "Updated subject"})
-eusend.Broadcasts.remove(bc["id"])
 ```
+
+To schedule this draft one hour ahead, calculate a fresh UTC timestamp.
+A past time can send immediately.
+
+```python
+from datetime import datetime, timedelta, timezone
+
+later = datetime.now(timezone.utc) + timedelta(hours=1)
+scheduled_at = later.strftime("%Y-%m-%dT%H:%M:%SZ")
+eusend.Broadcasts.send(bc["id"], {"scheduled_at": scheduled_at})
+```
+
+For immediate delivery, use `eusend.Broadcasts.send(bc["id"])` instead. To stop a scheduled send,
+use `eusend.Broadcasts.cancel(bc["id"])`. Delete a draft or cancelled broadcast with
+`eusend.Broadcasts.remove(bc["id"])`.
 
 Calling `send` on a paused broadcast resumes it from where it stopped.
 
@@ -480,7 +497,7 @@ Exception classes: `MissingApiKeyError`, `InvalidApiKeyError`, `ValidationError`
 | `MONTHLY_LIMIT_EXCEEDED`           | 429    | `RateLimitError`                     |
 | `DAILY_LIMIT_EXCEEDED`             | 429    | `RateLimitError`                     |
 | `PLAN_LIMIT_EXCEEDED`              | 403    | `EusendError`                        |
-| `DOMAIN_NOT_VERIFIED`              | 403    | `EusendError`                        |
+| `DOMAIN_NOT_VERIFIED`              | 403/409 | `EusendError`                        |
 | `SENDING_SUSPENDED`                | 403    | `EusendError`                        |
 | `LIST_SEND_HELD`                   | 403    | `EusendError`                        |
 | `BROADCAST_HELD`                   | 403    | `EusendError`                        |

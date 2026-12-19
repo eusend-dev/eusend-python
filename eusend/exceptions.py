@@ -105,7 +105,7 @@ class RateLimitError(EusendError):
 
 
 class ApplicationError(EusendError):
-    """Raised for a server error, or a network failure that never reached the server."""
+    """Raised for a server or network error. The send may have succeeded."""
 
     def __init__(self, message, code="INTERNAL_ERROR", status_code=None, headers=None):
         super().__init__(

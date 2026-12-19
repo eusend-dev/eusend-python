@@ -27,10 +27,10 @@ class Batch:
         The result maps positionally to the input: queued items carry ``id``,
         rejected items carry ``error`` and ``code``.
 
-        Pass ``options={"idempotency_key": ...}`` to make the batch safe to retry. The
-        key is applied per item by position, so a retry must keep the items in the same
-        order. The SDK generates a key per call when you pass none, which covers its own
-        retries.
+        Validation or quota checks can reject the whole request. Retry the full
+        unchanged array in order with the same idempotency_key while the original
+        email records exist. Use a new key for a subset of confirmed failures.
+        With retries enabled the SDK supplies a key per call by default.
         """
         payload = [
             prepare_email_payload(cast(Dict[str, Any], p), allow_scheduling=False) for p in params

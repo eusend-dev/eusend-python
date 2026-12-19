@@ -88,10 +88,9 @@ class Emails:
 
     @classmethod
     def send(cls, params: "Emails.SendParams", options: Optional["Emails.SendOptions"] = None) -> "Emails.SendResponse":
-        """Send a single email. Pass ``options={"idempotency_key": ...}`` to make
-        the send safe to retry without duplicating. When you pass none (and
-        ``eusend.max_retries`` is above 0) the SDK generates one per call, which covers
-        its own retries; pass your own, such as an order id, to also cover yours."""
+        """Send a single email. Reuse the same payload and idempotency_key across
+        calls while the original email log exists. After cleanup the key can send
+        again. With retries enabled the SDK supplies a key per call by default."""
         payload = prepare_email_payload(cast(Dict[str, Any], params))
         return Request[Emails.SendResponse](
             path="/emails",
