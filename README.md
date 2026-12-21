@@ -385,6 +385,12 @@ eusend.Webhooks.test(hook["id"])  # send a signed webhook.test event
 eusend.Webhooks.get_secret(hook["id"])     # {"secret": ...}
 eusend.Webhooks.rotate_secret(hook["id"])  # new secret, effective immediately
 eusend.Webhooks.remove(hook["id"])
+
+# Send events again after an outage. A redelivery keeps its webhook-id, so a handler
+# that deduplicates on it processes each event once. Needs a live full-access key.
+eusend.Webhooks.redeliver(hook["id"], delivery_id)  # one failed or delivered delivery
+res = eusend.Webhooks.redeliver_failed(hook["id"], {"since": "2026-12-19T08:00:00Z"})
+print(res["queued"], res["remaining"])  # 1,000 per call; call again while remaining > 0
 ```
 
 Events: `email.sent` `email.delivered` `email.delivery_delayed` `email.bounced` `email.complained`

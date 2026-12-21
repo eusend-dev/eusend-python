@@ -1,4 +1,5 @@
 from typing import Any, Dict, List, cast
+from urllib.parse import quote
 
 from eusend._compat import NotRequired, TypedDict
 
@@ -25,6 +26,20 @@ class Webhooks:
 
     class SecretResponse(TypedDict):
         secret: str
+
+    class RedeliverResponse(TypedDict):
+        id: str
+        """The delivery id, unchanged: the redelivery repeats the original ``webhook-id``."""
+
+    class RedeliverFailedParams(TypedDict):
+        since: str
+        """ISO 8601 time with an offset. Failed deliveries created at or after it are queued."""
+
+    class RedeliverFailedResponse(TypedDict):
+        queued: int
+        """Deliveries queued by this call, at most 1,000, oldest first."""
+        remaining: int
+        """Failed deliveries in the range still waiting. Call again to queue the next batch."""
 
     class WebhookWithDeliveries(Webhook):
         deliveries: List[WebhookDelivery]
@@ -81,6 +96,30 @@ class Webhooks:
         immediately — the previous secret stops verifying."""
         return Request[Webhooks.CreateResponse](
             path=f"/webhooks/{webhook_id}/rotate-secret", verb="post"
+        ).perform_with_content()
+
+    @classmethod
+    def redeliver(cls, webhook_id: str, delivery_id: str) -> "Webhooks.RedeliverResponse":
+        """Send a failed or delivered delivery to the endpoint again, attempted once. It keeps
+        its ``webhook-id``, so a handler that deduplicates on it processes the event once.
+        Needs a live full-access key; refused with ``CONFLICT`` while the endpoint is disabled."""
+        path = (
+            f"/webhooks/{quote(webhook_id, safe='')}"
+            f"/deliveries/{quote(delivery_id, safe='')}/redeliver"
+        )
+        return Request[Webhooks.RedeliverResponse](path=path, verb="post").perform_with_content()
+
+    @classmethod
+    def redeliver_failed(
+        cls, webhook_id: str, params: "Webhooks.RedeliverFailedParams"
+    ) -> "Webhooks.RedeliverFailedResponse":
+        """Queue every failed delivery since ``since`` again, oldest first, up to 1,000 per
+        call. Call again while ``remaining`` is above zero. Skips test events and event types
+        the endpoint no longer subscribes to."""
+        return Request[Webhooks.RedeliverFailedResponse](
+            path=f"/webhooks/{quote(webhook_id, safe='')}/deliveries/redeliver",
+            params=cast(Dict[str, Any], params),
+            verb="post",
         ).perform_with_content()
 
     @classmethod
