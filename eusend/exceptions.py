@@ -139,7 +139,7 @@ ERRORS: Dict[str, Type[EusendError]] = {
     "PLAN_LIMIT_EXCEEDED": EusendError,
     "DOMAIN_NOT_VERIFIED": EusendError,
     "SENDING_SUSPENDED": EusendError,
-    # Held pending human review, like the two below it — not a rate limit, and not
+    # Held pending human review, like BROADCAST_HELD below — not a rate limit, and not
     # something a retry clears.
     "ACCOUNT_RESTRICTED": EusendError,
     # An additional workspace with no live subscription. Not a RateLimitError despite the
@@ -149,8 +149,7 @@ ERRORS: Dict[str, Type[EusendError]] = {
     # The From display name is the problem, not the account: a corrected sender identity
     # succeeds immediately, so this is a request-content error.
     "SENDER_NOT_PERMITTED": ValidationError,
-    # Awaiting human review, not a rate limit — retrying does not clear either of these.
-    "LIST_SEND_HELD": EusendError,
+    # Awaiting human review, not a rate limit — retrying does not clear it.
     "BROADCAST_HELD": EusendError,
     "ALL_SUPPRESSED": EusendError,
     # A recipient domain publishes no mail exchanger — a content problem with the request,
