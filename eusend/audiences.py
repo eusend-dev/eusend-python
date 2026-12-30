@@ -38,8 +38,8 @@ class Audiences:
         broadcast renders, so ``{"plan": "pro"}`` makes ``{{plan}}`` resolve to ``pro``.
         Values are strings; keys are lowercase letters, digits and underscores, starting
         with a letter (at most 40 characters, 20 properties per contact). ``email``,
-        ``name``, ``first_name``, ``last_name`` and ``full_name`` are built in and cannot
-        be used. Sending them REPLACES the contact's properties.
+        ``name``, ``first_name``, ``last_name``, ``full_name`` and ``unsubscribe_url``
+        are built in and cannot be used. Sending them REPLACES the contact's properties.
         """
 
         email: str

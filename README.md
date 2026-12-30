@@ -422,7 +422,10 @@ def verify(headers, body: bytes, secret: str) -> bool:
 
 Send one email to every contact in an audience. `{{first_name}}`, `{{last_name}}`,
 `{{full_name}}`, and `{{email}}` are available per recipient, and RFC 8058
-one-click unsubscribe headers are added automatically.
+one-click unsubscribe headers are added automatically. An unsubscribe footer in English
+is added too. To word it yourself or write it in another language, include a visible link
+such as `<a href="{{unsubscribe_url}}">Se désabonner</a>` in the HTML, and it replaces the
+footer.
 
 ```python
 bc = eusend.Broadcasts.create({

@@ -19,8 +19,8 @@ class ContactProperties:
         """Fields for a new property.
 
         ``key`` is lowercase letters, digits and underscores, starting with a letter (at
-        most 40 characters). ``email``, ``name``, ``first_name``, ``last_name`` and
-        ``full_name`` are built in and cannot be declared.
+        most 40 characters). ``email``, ``name``, ``first_name``, ``last_name``,
+        ``full_name`` and ``unsubscribe_url`` are built in and cannot be declared.
 
         ``type`` is ``"string"`` (the default) or ``"number"``. Values are carried and
         rendered as strings either way -- ``"number"`` buys a write-time check, not

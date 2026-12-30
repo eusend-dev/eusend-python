@@ -18,6 +18,7 @@ class Broadcasts:
         topic_id: NotRequired[str]
         reply_to: NotRequired[str]
         subject: str
+        #: A link to ``{{unsubscribe_url}}`` replaces the unsubscribe footer otherwise added.
         html: NotRequired[str]
         template_id: NotRequired[str]
         template_variables: NotRequired[Dict[str, str]]
@@ -33,6 +34,7 @@ class Broadcasts:
         #: Pass None to clear it, so replies go back to the sender.
         reply_to: NotRequired[Optional[str]]
         subject: NotRequired[str]
+        #: A link to ``{{unsubscribe_url}}`` replaces the unsubscribe footer otherwise added.
         html: NotRequired[str]
         template_id: NotRequired[str]
         template_variables: NotRequired[Dict[str, str]]
